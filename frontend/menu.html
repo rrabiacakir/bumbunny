@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Bum Bunny Coffee</title>
+<meta name="description" content="Drinks, coffees, frozen beverages, milkshakes and fresh daily desserts at Bum Bunny Coffee, Balatçık İzmir.">
+<meta name="theme-color" content="#2F3A2C">
+<meta property="og:title" content="Menu · Bum Bunny Coffee"><meta property="og:description" content="Drinks, coffees, frozen beverages, milkshakes and fresh daily desserts at Bum Bunny Coffee, Balatçık İzmir."><meta property="og:type" content="website"><meta property="og:image" content="/img/cafe-interior.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section>
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">QR Menü</span><h1 class="h1-sm">Kahveler, içecekler ve tatlılar</h1><p>Fiyatlar Türk lirasıdır. Bir kategori seçin veya ürün arayın.</p></div>
+      <div id="campaign"></div>
+      <div class="menu-tools">
+        <div id="chips" class="chips" role="group" aria-label="Menü kategorileri"></div>
+        <div class="search"><label class="sr-only" for="q">Menüde ara</label><input id="q" type="search" placeholder="Menüde ara…" autocomplete="off"></div>
+        <div class="menu-filters"><label><input id="available-only" type="checkbox"> Sadece mevcut ürünler</label><label class="sr-only" for="diet">İçerik filtresi</label><select id="diet" disabled><option value="">İçerik filtresi</option></select></div>
+      </div>
+      <p class="menu-disclaimer">Alerjen ve içerik bilgileri için personele danışın. Etiketsiz ürün, alerjen içermediği anlamına gelmez.</p>
+      <div id="menu" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<noscript><p class="demo-notice">Enable JavaScript and open this site through the project server, not a local HTML file.</p></noscript>
+<script src="/js/core.js"></script>
+<script src="/js/menu.js"></script>
+</body>
+</html>

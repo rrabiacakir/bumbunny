@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizasyon · Bum Bunny Coffee</title>
+<meta name="description" content="Doğum günü, grup buluşması ve özel günler için organizasyon talebi bırakın.">
+<meta name="theme-color" content="#2F3A2C">
+<meta property="og:title" content="Organizasyon · Bum Bunny Coffee"><meta property="og:description" content="Doğum günü, grup buluşması ve özel günler için organizasyon talebi bırakın."><meta property="og:type" content="website"><meta property="og:image" content="/img/cafe-interior.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">İçeriğe geç</a>
+<div id="site-header"></div>
+<main id="main"><section class="band"><div class="wrap split">
+  <div><span class="eyebrow">Özel günler</span><h1 class="h1-sm">Birlikte güzel anılar biriktirelim</h1><p>Doğum günü, arkadaş buluşması veya başka bir grup organizasyonu planlıyorsanız bize ulaşın.</p><p>Üyelik gerekmez. Talebinizi işletmemiz inceler ve verdiğiniz iletişim bilgileri üzerinden size geri dönüş yapar.</p><p><strong>Talep göndermek kesin rezervasyon anlamına gelmez.</strong> Tarih, kapasite ve koşullar işletmeyle görüşülerek netleşir.</p><img class="event-venue-photo" src="/img/venue-arches.jpg" alt="Bum Bunny mekânının taş kemerleri" loading="lazy"></div>
+  <div class="card"><h2>Organizasyon talebi</h2><p class="small">* işaretli alanlar zorunludur. Tarih ve saat Türkiye saatine göredir.</p><p id="event-availability" role="status">Form durumu kontrol ediliyor…</p>
+  <form id="event-form" class="form" novalidate>
+    <fieldset id="event-fields" class="form event-fields" disabled>
+      <label class="field">Ad soyad *<input name="contact_name" autocomplete="name" required maxlength="80"><span class="err"></span></label>
+      <label class="field">Organizasyon amacı *<input name="purpose" required maxlength="120" placeholder="Örn. doğum günü, mezuniyet, grup buluşması"><span class="err"></span></label>
+      <div class="row"><label class="field">Tarih ve saat *<input name="event_date" type="datetime-local" required><span class="err"></span></label><label class="field">Kişi sayısı *<input name="party_size" type="number" min="1" max="200" required><span class="err"></span></label></div>
+      <label class="field">Telefon *<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="05xx xxx xx xx"><span class="err"></span></label>
+      <label class="field">E-posta *<input name="email" type="email" autocomplete="email" required maxlength="100"><span class="err"></span></label>
+      <label class="field">Ek notlar (isteğe bağlı)<textarea name="message" maxlength="500" placeholder="Özel istekleriniz varsa yazabilirsiniz."></textarea><span class="err"></span></label>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="small">Bilgileriniz organizasyon talebinizi değerlendirmek ve sizinle iletişim kurmak için alınır. Gereksiz veya hassas kişisel bilgi yazmayın. <a id="event-privacy" hidden target="_blank" rel="noopener">Kişisel veriler aydınlatma metni</a></p>
+      <button class="btn btn-amber" type="submit">Talep gönder</button>
+    </fieldset><div id="event-result" role="status" aria-live="polite"></div>
+  </form></div>
+</div></section></main><div id="site-footer"></div>
+<noscript><p class="demo-notice">Formu kullanmak için JavaScript'i etkinleştirin.</p></noscript>
+<script src="/js/core.js"></script><script src="/js/events.js"></script>
+</body></html>

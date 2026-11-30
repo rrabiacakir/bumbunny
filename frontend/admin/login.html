@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yönetici girişi · Bum Bunny</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-body">
+<main class="login-card">
+  <img src="/favicon.svg" alt="" width="72" height="72">
+  <h1>Yönetici girişi</h1>
+  <p class="muted">Menüyü, galeriyi ve organizasyon taleplerini yönetmek için giriş yapın.</p>
+  <form id="login-form" class="form" novalidate>
+    <label class="field">Kullanıcı adı<input name="username" autocomplete="username" required maxlength="40" autofocus></label>
+    <label class="field">Şifre<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <div id="login-error" role="alert"></div>
+    <button class="btn btn-amber" type="submit">Giriş yap</button>
+  </form>
+  <p class="muted"><a href="/">← Müşteri sitesine dön</a></p>
+</main>
+<noscript><p class="demo-notice">Enable JavaScript and open this site through the project server, not a local HTML file.</p></noscript>
+<script src="/js/core.js"></script>
+<script src="/js/login.js"></script>
+</body>
+</html>
