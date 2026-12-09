@@ -87,3 +87,10 @@ legend { font-weight: 800; color: var(--forest); padding-inline: .4rem; }
 .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1rem;margin:1rem 0}.dash-card{background:white;border:1px solid #eadcc3;border-radius:14px;padding:1rem}.dash-card strong{font-size:2rem;color:#2f3a2c}.dash-card p{margin:0}.modal .table-wrap{max-height:42vh;overflow:auto}
 
 .event-requests{display:grid;gap:1rem}.event-request{display:grid;gap:.75rem;overflow-wrap:anywhere}.event-request h2{font-size:1.25rem;margin:0}.event-request p{margin:0}.event-request-heading,.event-contact{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:space-between}.event-request .row-actions{flex-wrap:wrap}.event-contact{justify-content:flex-start}
+
+.event-request .btn-light,
+.event-request .btn-light:hover,
+.event-request .btn-light:focus,
+.event-request .btn-light:visited {
+  color: #3f6b3a;
+}
