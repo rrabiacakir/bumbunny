@@ -14,7 +14,16 @@ mountChrome("events");
     if (data.purpose.trim().length < 2) errors.purpose = "Organizasyon amacını yazın.";
     if (!/^\S+@\S+\.\S{2,}$/.test(data.email)) errors.email = "Geçerli bir e-posta girin.";
     if (!/^\+?[0-9 ()-]{7,20}$/.test(data.phone) || data.phone.replace(/\D/g, "").length < 7) errors.phone = "Geçerli bir telefon girin.";
-    if (!data.event_date || data.event_date < form.elements.event_date.min) errors.event_date = "İleri bir tarih ve saat seçin.";
+    const nowStr = istanbulNow();
+    form.elements.event_date.min = nowStr;
+    const selectedDate = new Date(data.event_date);
+    if (
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(data.event_date) ||
+      Number.isNaN(selectedDate.getTime()) ||
+      data.event_date <= nowStr
+    ) {
+      errors.event_date = "İleri bir tarih ve saat seçin.";
+    }
     if (!Number.isInteger(data.party_size) || data.party_size < 1 || data.party_size > 200) errors.party_size = "1–200 arasında bir kişi sayısı girin.";
     showErrors(errors);
     if (Object.keys(errors).length) return;
