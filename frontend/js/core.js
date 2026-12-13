@@ -189,10 +189,10 @@ function mountChrome(active) {
     }
     if (s.announcement) $(".site-header").after(h("div", {class:"demo-notice", role:"status"}, s.announcement));
     for (const el of $$("[data-site-address]")) el.textContent = s.address;
-    for (const el of $("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
+    for (const el of $$("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
     // Apply only explicit text nodes; the server also renders public HTML for SEO.
-    for (const el of $("[data-copy]")) { const value=values[el.dataset.copy]; if(typeof value==="string"&&value.trim()) el.textContent=value; }
-    for (const el of $("[data-copy-placeholder]")) { const value=values[el.dataset.copyPlaceholder]; if(typeof value==="string"&&value.trim()) el.placeholder=value; }
+    for (const el of $$("[data-copy]")) { const value=values[el.dataset.copy]; if(typeof value==="string"&&value.trim()) el.textContent=value; }
+    for (const el of $$("[data-copy-placeholder]")) { const value=values[el.dataset.copyPlaceholder]; if(typeof value==="string"&&value.trim()) el.placeholder=value; }
     return values;
   }).catch(() => { const status=$("#home-hours-status"); if(status){status.textContent="Çalışma saatleri doğrulanamadı";status.dataset.state="unknown";status.hidden=false;} });
 }

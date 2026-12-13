@@ -169,6 +169,12 @@ COPY_FIELDS = {
     "default": "masal dünyası",
     "max": 80
   },
+  "home.instagram_button": {
+    "group": "Ana sayfa",
+    "label": "Instagram butonu",
+    "default": "@bumbunnycoffee",
+    "max": 50
+  },
   "menu.label": {
     "group": "Menü",
     "label": "Üst başlık",
@@ -294,6 +300,48 @@ COPY_FIELDS = {
     "label": "Not alanı örneği",
     "default": "Özel istekleriniz varsa yazabilirsiniz.",
     "max": 150
+  },
+  "events.field_contact_name": {
+    "group": "Organizasyon",
+    "label": "Ad soyad — form etiketi",
+    "default": "Ad soyad",
+    "max": 60
+  },
+  "events.field_purpose": {
+    "group": "Organizasyon",
+    "label": "Organizasyon amacı — form etiketi",
+    "default": "Organizasyon amacı",
+    "max": 60
+  },
+  "events.field_event_date": {
+    "group": "Organizasyon",
+    "label": "Tarih ve saat — form etiketi",
+    "default": "Tarih ve saat",
+    "max": 60
+  },
+  "events.field_party_size": {
+    "group": "Organizasyon",
+    "label": "Kişi sayısı — form etiketi",
+    "default": "Kişi sayısı",
+    "max": 60
+  },
+  "events.field_phone": {
+    "group": "Organizasyon",
+    "label": "Telefon — form etiketi",
+    "default": "Telefon",
+    "max": 60
+  },
+  "events.field_email": {
+    "group": "Organizasyon",
+    "label": "E-posta — form etiketi",
+    "default": "E-posta",
+    "max": 60
+  },
+  "events.field_message": {
+    "group": "Organizasyon",
+    "label": "Ek notlar — form etiketi",
+    "default": "Ek notlar (isteğe bağlı)",
+    "max": 60
   },
   "location.label": {
     "group": "Konum",

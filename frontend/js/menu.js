@@ -58,5 +58,6 @@ const menuBaseTitle = document.title;
   $("#available-only").addEventListener("change", renderMenu);
   window.addEventListener("popstate", () => { active = slugFromPath(); renderChips(); renderMenu(); });
   Queries.campaigns().then((list) => { if (list.length) $("#campaign").replaceChildren(campaignBanner(list[0])); }).catch(() => {});
-  menuCopyReady.then(values=>{copy=values||{};return load();});
+  menuCopyReady.then(values=>{copy=values||{};if(loaded){renderChips();const option=$("#diet option[value='']");if(option)option.textContent=copyText(copy,"menu.diet","Tüm içerikler");}});
+  load();
 })();

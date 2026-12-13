@@ -52,6 +52,8 @@ class LogicTests(unittest.TestCase):
         self.assertIn('&quot;Test&quot; &amp; cafe', rendered)
         self.assertIn('<p>Fixed</p>', rendered)
         self.assertEqual(render_copy(html, 'index.html', {}), html)
+        placeholder = '<input data-copy-placeholder="menu.search" placeholder="Old">'
+        self.assertIn('placeholder="&quot;&lt;test&gt;"', render_copy(placeholder, 'menu.html', {'menu.search': '"<test>'}))
     def test_event_policy(self):
         settings = copy.deepcopy(DEFAULTS)
         demo = {"DEMO_MODE":True}
