@@ -234,3 +234,9 @@ label.field { display: grid; gap: .3rem; font-weight: 700; color: var(--forest);
 .event-fields {border:0; padding:0; margin:0; min-width:0;}
 .event-venue-photo {width:100%; max-height:330px; object-fit:cover; border-radius:18px; margin-top:1rem;}
 .event-fields:disabled {opacity:.72;}
+/* Fix opening hours alignment */
+#business-details .info-list li {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+}
