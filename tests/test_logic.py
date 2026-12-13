@@ -23,6 +23,17 @@ class LogicTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_settings(d)
         d['instagram']='https://www.instagram.com/bumbunnycoffee/'; d['events_enabled']='true'
         with self.assertRaises(ValueError): validate_settings(d)
+    def test_site_images_backward_compatibility(self):
+        legacy = copy.deepcopy(DEFAULTS)
+        legacy.pop('site_images')
+        self.assertEqual(validate_settings(legacy), DEFAULTS)
+        data = copy.deepcopy(DEFAULTS)
+        data['site_images']['home'] = '/uploads/' + 'a' * 32 + '.webp'
+        self.assertEqual(validate_settings(data), data)
+        for bad in ('https://example.com/photo.webp', '/uploads/../secret.webp', 'javascript:alert(1)'):
+            data['site_images']['home'] = bad
+            with self.assertRaises(ValueError):
+                validate_settings(data)
     def test_event_policy(self):
         settings = copy.deepcopy(DEFAULTS)
         demo = {"DEMO_MODE":True}

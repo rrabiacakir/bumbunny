@@ -89,7 +89,7 @@ def create_app(config_object=Config) -> Flask:
                 html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>', 1)
             elif base:
                 canonical = base + request.path
-                html = html.replace('content="/img/cafe-interior.jpg"', f'content="{escape(base)}/img/cafe-interior.jpg"')
+                html = html.replace('content="/img/', f'content="{escape(base)}/img/')
                 html = html.replace('</head>', f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}"></head>', 1)
             return make_response(html)
         return send_from_directory(directory, name)
