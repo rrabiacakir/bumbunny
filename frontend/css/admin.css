@@ -100,3 +100,11 @@ legend { font-weight: 800; color: var(--forest); padding-inline: .4rem; }
 .site-image-row input { max-width:100%; }
 .site-image-row .actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
 @media(max-width:480px) { .site-image-row { grid-template-columns:1fr; } .site-image-preview { max-width:160px; } }
+
+.share-preview { margin-top:1.5rem; }
+.share-preview-card { border:1px solid #ddd; border-radius:12px; overflow:hidden; max-width:480px; margin:1rem 0; }
+.share-preview-card img { width:100%; aspect-ratio:1.91; object-fit:cover; object-position:center 38%; display:block; }
+.share-preview-card div { padding:1rem; }
+.share-preview-card p { margin:.35rem 0; }
+.share-preview input { width:100%; }
+.share-preview .actions { flex-wrap:wrap; justify-content:flex-start; }

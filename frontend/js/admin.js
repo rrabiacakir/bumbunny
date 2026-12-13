@@ -394,8 +394,27 @@ boot();
 async function renderDashboard() {
   const data=await api("/dashboard");
   const cards=[["available","Mevcut ürün"],["sold_out","Tükendi"],["campaigns","Aktif kampanya"],["pending","Bekleyen organizasyon talebi"],["upcoming","Yaklaşan onaylı etkinlik"]];
+  const share = h("section",{class:"card share-preview", "aria-label":"Bağlantı paylaşım önizlemesi"},h("h2",{},"Bağlantı paylaşım önizlemesi"),h("p",{class:"small"},"Önizleme yükleniyor…"));
+  loadSharePreview(share);
   panel.replaceChildren(h("h1",{},"İşletme özeti"),h("div",{class:"dash-grid"},cards.map(([key,label])=>h("div",{class:"dash-card"},h("strong",{},data[key]),h("p",{},label)))),
-    h("div",{class:"actions"},h("button",{class:"btn btn-amber",type:"button",onclick:()=>show("products")},"Menüyü yönet"),h("button",{class:"btn",type:"button",onclick:downloadQR},"Menü QR kodunu indir")));
+    h("div",{class:"actions"},h("button",{class:"btn btn-amber",type:"button",onclick:()=>show("products")},"Menüyü yönet"),h("button",{class:"btn",type:"button",onclick:downloadQR},"Menü QR kodunu indir")),share);
+}
+async function loadSharePreview(section) {
+  try {
+    const res = await fetch("/",{cache:"no-store",credentials:"same-origin"});
+    if(!res.ok) throw new Error("preview");
+    const doc=new DOMParser().parseFromString(await res.text(),"text/html");
+    const meta=key=>doc.querySelector('meta[property="'+key+'"]')?.content||"";
+    const url=new URL(meta("og:url")||"/",location.origin);
+    const image=new URL(meta("og:image")||"/img/home-exterior.jpg",location.origin);
+    if(url.origin!==location.origin||image.origin!==location.origin)throw new Error("origin");
+    const input=h("input",{type:"url",value:url.href,readonly:true,"aria-label":"Paylaşım bağlantısı"});
+    const copy=h("button",{type:"button",class:"btn btn-sm",onclick:async()=>{try{await navigator.clipboard.writeText(url.href);toast("Bağlantı kopyalandı.");}catch{input.focus();input.select();toast("Bağlantıyı elle kopyalayın.");}}},"Bağlantıyı kopyala");
+    section.replaceChildren(h("h2",{},"Bağlantı paylaşım önizlemesi"),
+      h("div",{class:"share-preview-card"},h("img",{src:image.href,alt:"Paylaşım kapak görseli",loading:"lazy"}),h("div",{},h("strong",{},meta("og:title")||doc.title),h("p",{},meta("og:description")),h("small",{},url.hostname))),
+      h("p",{class:"small"},"Bu önizleme sitenin gerçek meta verilerinden oluşturulur. WhatsApp’ın görünümü ve önbelleği farklı olabilir."),
+      input,h("div",{class:"actions"},copy,h("a",{class:"btn btn-sm btn-light",href:"https://wa.me/?text="+encodeURIComponent(url.href),target:"_blank",rel:"noopener noreferrer"},"WhatsApp'ta paylaş"),h("a",{class:"btn btn-sm btn-light",href:"/sitemap.xml",target:"_blank",rel:"noopener"},"Site haritası")));
+  } catch {section.replaceChildren(h("h2",{},"Bağlantı paylaşım önizlemesi"),h("p",{},"Önizleme yüklenemedi. Sayfayı yenileyip tekrar deneyin."));}
 }
 async function downloadQR() {
   await run(async()=>{

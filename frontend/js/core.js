@@ -118,13 +118,21 @@ function hoursStatus(hours, now = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Istanbul", weekday:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
   const days = ["mon","tue","wed","thu","fri","sat","sun"];
   const index = days.indexOf(parts.weekday.toLowerCase());
-  const current = hours[days[index]], previous = hours[days[(index+6)%7]];
-  const time = parts.hour + ":" + parts.minute;
-  const pair = v => v && v !== "closed" ? v.split("-") : null;
+  const current = hours?.[days[index]], previous = hours?.[days[(index+6)%7]];
+  const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3));
+  const pair = value => typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) ? value.split("-").map(minutes) : null;
+  const time = Number(parts.hour)*60+Number(parts.minute);
   const today = pair(current), yesterday = pair(previous);
-  if (yesterday && yesterday[0] > yesterday[1] && time < yesterday[1]) return "Şu an açık (normal çalışma saatleri)";
-  if (today && time >= today[0] && (today[0] > today[1] || time < today[1])) return "Şu an açık (normal çalışma saatleri)";
-  if (!current || !previous) return "Şu anki durum doğrulanamadı";
+  const ends = [];
+  if (yesterday && yesterday[0] > yesterday[1] && time < yesterday[1]) ends.push(yesterday[1]);
+  if (today && time >= today[0] && (today[0] > today[1] || time < today[1])) ends.push(today[1]+(today[0]>today[1]?1440:0));
+  if (ends.length) {
+    const end = Math.max(...ends), clock = end%1440;
+    const label = String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
+    return "Şu an açık · "+(end>=1440?"yarın ":"")+label+"’a kadar";
+  }
+  if (!current || !previous) return "Çalışma saatleri doğrulanamadı";
+  if (today && time < today[0]) return "Şu an kapalı · "+String(Math.floor(today[0]/60)).padStart(2,"0")+":"+String(today[0]%60).padStart(2,"0")+"’da açılıyor";
   return "Şu an kapalı (normal çalışma saatleri)";
 }
 function isSiteUpload(url) { return typeof url === "string" && /^\/uploads\/[a-f0-9]{32}\.webp$/.test(url); }
@@ -154,7 +162,7 @@ function mountChrome(active) {
     if (s.instagram) { ig.href = s.instagram; ig.textContent = "Instagram"; } else ig.remove();
     const openStatus = $("#home-hours-status");
     if (openStatus && s.hours) {
-      const update = () => { openStatus.textContent = hoursStatus(s.hours); openStatus.hidden = false; };
+      const update = () => { const status=hoursStatus(s.hours); openStatus.textContent=status; openStatus.dataset.state=status.startsWith("Şu an açık")?"open":status.startsWith("Şu an kapalı")?"closed":"unknown"; openStatus.hidden = false; };
       update(); setInterval(update, 60000);
     }
     if (typeof s.whatsapp === "string" && /^\+[1-9][0-9]{7,14}$/.test(s.whatsapp)) {
@@ -179,7 +187,7 @@ function mountChrome(active) {
     if (s.announcement) $(".site-header").after(h("div", {class:"demo-notice", role:"status"}, s.announcement));
     for (const el of $$("[data-site-address]")) el.textContent = s.address;
     for (const el of $$("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
-  }).catch(() => {});
+  }).catch(() => { const status=$("#home-hours-status"); if(status){status.textContent="Çalışma saatleri doğrulanamadı";status.dataset.state="unknown";status.hidden=false;} });
 }
 
 /** Ürün kartı (menü ve ana sayfa ortak) */

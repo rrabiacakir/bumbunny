@@ -250,3 +250,8 @@ label.field { display: grid; gap: .3rem; font-weight: 700; color: var(--forest);
 .compact-menu .product .body { min-width:0; }
 .compact-menu .product.nophoto .body { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
 @media(max-width:380px) { .compact-menu .product.nophoto .body { grid-template-columns:minmax(0,1fr); } .compact-menu .product.nophoto .body .prices { grid-column:1; } }
+
+.home-hours-status:not([hidden]) { display:inline-flex; align-items:center; gap:.55rem; margin:.2rem 0 1rem; padding:.55rem .85rem; background:#ffffff12; border:1px solid #ffffff38; border-radius:999px; font-weight:800; }
+.home-hours-status::before { content:""; width:.65rem; height:.65rem; flex:none; border-radius:50%; background:#e2c889; }
+.home-hours-status[data-state="open"]::before { background:#9ce4aa; }
+.home-hours-status[data-state="closed"]::before { background:#f4a39a; }
