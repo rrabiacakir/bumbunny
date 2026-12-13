@@ -240,3 +240,13 @@ label.field { display: grid; gap: .3rem; font-weight: 700; color: var(--forest);
     gap: 0.8rem;
     align-items: center;
 }
+
+/* Contact and responsive menu polish */
+.home-hours-status { margin:.65rem 0 0; color:var(--cream); font-size:.95rem; }
+.site-logo { width:44px; height:44px; object-fit:contain; flex:none; border-radius:8px; }
+.whatsapp-float { position:fixed; right:clamp(.75rem,3vw,1.5rem); bottom:max(1rem,env(safe-area-inset-bottom)); z-index:45; background:#176b43; color:#fff; border-radius:999px; padding:.75rem 1rem; font-weight:800; box-shadow:0 4px 18px #0003; text-decoration:none; }
+.whatsapp-float:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+.has-whatsapp .site-footer { padding-bottom:5rem; }
+.compact-menu .product .body { min-width:0; }
+.compact-menu .product.nophoto .body { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
+@media(max-width:380px) { .compact-menu .product.nophoto .body { grid-template-columns:minmax(0,1fr); } .compact-menu .product.nophoto .body .prices { grid-column:1; } }

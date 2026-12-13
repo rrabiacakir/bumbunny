@@ -16,7 +16,7 @@ mountChrome("menu");
     if (push) history.pushState({ slug }, "", slug ? "/menu/" + slug : "/menu");
     renderChips(); renderMenu();
     if (push) { const tools = $(".menu-tools"); if (tools.getBoundingClientRect().top < 69 || tools.getBoundingClientRect().top > innerHeight) tools.scrollIntoView({block:"start"}); $(".chip[aria-pressed=true]")?.focus({preventScroll:true}); }
-    document.title = (slug ? (categories.find((c) => c.slug === slug) || {}).name + " · " : "") + "Menu · Bum Bunny Coffee";
+    document.title = (slug ? (categories.find((c) => c.slug === slug) || {}).name + " · " : "") + "Menü · Bum Bunny Coffee";
   }
 
   function renderMenu() {
