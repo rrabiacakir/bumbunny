@@ -17,12 +17,12 @@
 <main id="main">
   <section>
     <div class="wrap">
-      <div class="section-head"><span class="eyebrow">QR Menü</span><h1 class="h1-sm">Kahveler, içecekler ve tatlılar</h1><p>Fiyatlar Türk lirasıdır. Bir kategori seçin veya ürün arayın.</p></div>
+      <div class="section-head"><span class="eyebrow" data-copy="menu.label">QR Menü</span><h1 class="h1-sm" data-copy="menu.title">Kahveler, içecekler ve tatlılar</h1><p data-copy="menu.intro">Fiyatlar Türk lirasıdır. Bir kategori seçin veya ürün arayın.</p></div>
       <div id="campaign"></div>
       <div class="menu-tools">
         <div id="chips" class="chips" role="group" aria-label="Menü kategorileri"></div>
-        <div class="search"><label class="sr-only" for="q">Menüde ara</label><input id="q" type="search" placeholder="Menüde ara…" autocomplete="off"></div>
-        <div class="menu-filters"><label><input id="available-only" type="checkbox"> Sadece mevcut ürünler</label><label class="sr-only" for="diet">İçerik filtresi</label><select id="diet" disabled><option value="">İçerik filtresi</option></select></div>
+        <div class="search"><label class="sr-only" for="q">Menüde ara</label><input id="q" type="search" data-copy-placeholder="menu.search" placeholder="Menüde ara…" autocomplete="off"></div>
+        <div class="menu-filters"><label><input id="available-only" type="checkbox"> <span data-copy="menu.available">Sadece mevcut ürünler</span></label><label class="sr-only" for="diet">İçerik filtresi</label><select id="diet" disabled><option value="">İçerik filtresi</option></select></div>
       </div>
       <p class="menu-disclaimer">Alerjen ve içerik bilgileri için personele danışın. Etiketsiz ürün, alerjen içermediği anlamına gelmez.</p>
       <div id="menu" aria-live="polite"></div>

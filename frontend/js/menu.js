@@ -1,13 +1,14 @@
-mountChrome("menu");
+const menuCopyReady = mountChrome("menu");
+const menuBaseTitle = document.title;
 
 (function () {
   const chipsEl = $("#chips"), menuEl = $("#menu"), search = $("#q");
-  let categories = [], products = [], active = "", loaded = false;   // active = kategori slug'ı ("" = hepsi)
+  let categories = [], products = [], active = "", loaded = false, copy = {};   // active = kategori slug'ı ("" = hepsi)
 
   const slugFromPath = () => (location.pathname.match(/^\/menu\/([\w-]+)/) || [])[1] || "";
 
   function renderChips() {
-    chipsEl.replaceChildren(...[{ slug: "", name: "Tümü" }, ...categories].map((c) =>
+    chipsEl.replaceChildren(...[{ slug: "", name: copyText(copy,"menu.all","Tümü") }, ...categories].map((c) =>
       h("button", { class: "chip", type: "button", "aria-pressed": String(c.slug === active), onclick: () => select(c.slug, true) }, c.name)));
   }
 
@@ -16,7 +17,7 @@ mountChrome("menu");
     if (push) history.pushState({ slug }, "", slug ? "/menu/" + slug : "/menu");
     renderChips(); renderMenu();
     if (push) { const tools = $(".menu-tools"); if (tools.getBoundingClientRect().top < 69 || tools.getBoundingClientRect().top > innerHeight) tools.scrollIntoView({block:"start"}); $(".chip[aria-pressed=true]")?.focus({preventScroll:true}); }
-    document.title = (slug ? (categories.find((c) => c.slug === slug) || {}).name + " · " : "") + "Menü · Bum Bunny Coffee";
+    document.title = (categories.find(c=>c.slug===slug)?.name ? categories.find(c=>c.slug===slug).name+" · " : "") + menuBaseTitle;
   }
 
   function renderMenu() {
@@ -42,7 +43,7 @@ mountChrome("menu");
         onUpdate: (fresh) => { products = fresh; renderMenu(); } })]);
       const tags = [...new Set(products.flatMap(p => p.tags.filter(t => t.type === "DIETARY").map(t => t.name)))].sort();
       const diet = $("#diet");
-      diet.replaceChildren(h("option", {value:""}, "Tüm içerikler"), tags.map(t=>h("option", {value:t}, t)));
+      diet.replaceChildren(h("option", {value:""}, copyText(copy,"menu.diet","Tüm içerikler")), tags.map(t=>h("option", {value:t}, t)));
       diet.disabled = tags.length === 0;
       loaded = true;
       active = slugFromPath();
@@ -57,5 +58,6 @@ mountChrome("menu");
   $("#available-only").addEventListener("change", renderMenu);
   window.addEventListener("popstate", () => { active = slugFromPath(); renderChips(); renderMenu(); });
   Queries.campaigns().then((list) => { if (list.length) $("#campaign").replaceChildren(campaignBanner(list[0])); }).catch(() => {});
+  menuCopyReady.then(values=>{copy=values||{};if(loaded){renderChips();const option=$("#diet option[value='']");if(option)option.textContent=copyText(copy,"menu.diet","Tüm içerikler");}});
   load();
 })();

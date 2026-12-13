@@ -10,6 +10,7 @@ from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 from config import FRONTEND_DIR, Config
 from db import close_db, query
 from security import current_admin
+from site_settings import render_copy
 from utils import ApiError
 
 CSP = (
@@ -84,6 +85,11 @@ def create_app(config_object=Config) -> Flask:
         directory = FRONTEND_DIR / folder if folder else FRONTEND_DIR
         if not folder and name.endswith(".html"):
             html = (directory / name).read_text(encoding="utf-8")
+            if name != "privacy.html":
+                try:
+                    html = render_copy(html, name, settings.get_settings()["site_copy"])
+                except (pymysql.MySQLError, ValueError, TypeError):
+                    app.logger.warning("Site content unavailable; using defaults.")
             if app.config["DEMO_MODE"]:
                 html = html.replace('<body>', '<body><div class="demo-notice" role="status">DEMO · Menu transcribed from a supplied photo; availability and campaign terms need confirmation.</div>', 1)
                 html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>', 1)
@@ -92,7 +98,7 @@ def create_app(config_object=Config) -> Flask:
                 html = html.replace('content="/img/', f'content="{escape(base)}/img/')
                 html = html.replace('</head>', f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Bum Bunny Coffee"><meta name="twitter:card" content="summary_large_image"></head>', 1)
             # Version shared assets to avoid old cached JavaScript after deployments.
-            html = html.replace('/js/core.js"', '/js/core.js?v=20261214-hours"').replace('/css/styles.css"', '/css/styles.css?v=20261214-hours"')
+            html = html.replace('/js/core.js"', '/js/core.js?v=20261214-copy"').replace('/css/styles.css"', '/css/styles.css?v=20261214-copy"').replace('/js/menu.js"', '/js/menu.js?v=20261214-copy"').replace('/js/location.js"', '/js/location.js?v=20261214-copy"')
             response = make_response(html)
             response.headers["Cache-Control"] = "no-cache"
             return response

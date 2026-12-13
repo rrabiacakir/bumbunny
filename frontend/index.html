@@ -19,12 +19,12 @@
   <div class="hero">
     <div class="wrap">
       <div>
-        <span class="badge">Bum Bunny Coffee’ye hoş geldiniz</span><p id="home-hours-status" class="home-hours-status" role="status" hidden></p>
-        <h1>Kahve ve tatlı için küçük bir <em>masal dünyası</em></h1>
-        <p class="lead">Costa Coffee, tatlılar ve taş kemerleri, hasır lambaları ve çeşmesiyle kendine özgü bir mekân.</p>
+        <span class="badge" data-copy="home.welcome">Bum Bunny Coffee’ye hoş geldiniz</span><p id="home-hours-status" class="home-hours-status" role="status" hidden></p>
+        <h1><span data-copy="home.hero_title">Kahve ve tatlı için küçük bir</span> <em data-copy="home.hero_emphasis">masal dünyası</em></h1>
+        <p class="lead" data-copy="home.intro">Costa Coffee, tatlılar ve taş kemerleri, hasır lambaları ve çeşmesiyle kendine özgü bir mekân.</p>
         <div class="hero-actions">
-          <a class="btn btn-dark" href="/menu/desserts">Tatlıları keşfet</a>
-          <a class="btn btn-ghost" href="/menu">Menüyü aç</a>
+          <a class="btn btn-dark" href="/menu/desserts" data-copy="home.desserts_button">Tatlıları keşfet</a>
+          <a class="btn btn-ghost" href="/menu" data-copy="home.menu_button">Menüyü aç</a>
         </div>
       </div>
       <div class="arch"><img id="home-cover" src="/img/home-exterior.jpg" alt="Bum Bunny Coffee kafenin dış cephesi ve tabelası" width="1179" height="1563"></div>
@@ -33,35 +33,35 @@
 
   <section>
     <div class="wrap">
-      <div class="section-head"><span class="eyebrow">Bum Bunny menüsü</span><h2>Tatlı menümüz</h2><p>Güncel stok ve içerik bilgileri için işletmeye danışın.</p></div>
+      <div class="section-head"><span class="eyebrow" data-copy="home.desserts_label">Bum Bunny menüsü</span><h2 data-copy="home.desserts_title">Tatlı menümüz</h2><p data-copy="home.desserts_note">Güncel stok ve içerik bilgileri için işletmeye danışın.</p></div>
       <div id="daily" class="products" aria-live="polite"></div>
-      <p class="mt"><a class="btn btn-amber" href="/menu/desserts">Tüm tatlılar</a></p>
+      <p class="mt"><a class="btn btn-amber" href="/menu/desserts" data-copy="home.all_desserts">Tüm tatlılar</a></p>
     </div>
   </section>
 
   <section class="band">
     <div class="wrap">
-      <div class="section-head"><span class="eyebrow">Kafemiz</span><h2>Keyifli bir mola için</h2></div>
+      <div class="section-head"><span class="eyebrow" data-copy="home.cafe_label">Kafemiz</span><h2 data-copy="home.cafe_title">Keyifli bir mola için</h2></div>
       <div class="grid grid-3">
-        <article class="card feature"><div class="ico" aria-hidden="true">☕</div><h3>Dijital menü</h3><p>Sıcak ve soğuk kahveler, frozen, milkshake ve tatlıları menüden keşfedin.</p></article>
-        <article class="card feature"><div class="ico" aria-hidden="true">🏛️</div><h3>Kendine özgü bir mekân</h3><p>Taş kemerler, çeşme ve sıcak bir atmosfer.</p></article>
-        <article class="card feature"><div class="ico" aria-hidden="true">🎉</div><h3>Özel günler</h3><p>Doğum günü, grup buluşması ve özel günler için talep bırakın.</p><a class="btn btn-ghost" href="/organizasyon">Organizasyon talebi</a></article>
+        <article class="card feature"><div class="ico" aria-hidden="true">☕</div><h3 data-copy="home.feature_menu_title">Dijital menü</h3><p data-copy="home.feature_menu_desc">Sıcak ve soğuk kahveler, frozen, milkshake ve tatlıları menüden keşfedin.</p></article>
+        <article class="card feature"><div class="ico" aria-hidden="true">🏛️</div><h3 data-copy="home.feature_venue_title">Kendine özgü bir mekân</h3><p data-copy="home.feature_venue_desc">Taş kemerler, çeşme ve sıcak bir atmosfer.</p></article>
+        <article class="card feature"><div class="ico" aria-hidden="true">🎉</div><h3 data-copy="home.feature_event_title">Özel günler</h3><p data-copy="home.feature_event_desc">Doğum günü, grup buluşması ve özel günler için talep bırakın.</p><a class="btn btn-ghost" href="/organizasyon" data-copy="home.event_button">Organizasyon talebi</a></article>
       </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <div class="section-head"><span class="eyebrow">Atmosfer</span><h2>Mekânı keşfedin</h2></div>
+      <div class="section-head"><span class="eyebrow" data-copy="home.gallery_label">Atmosfer</span><h2 data-copy="home.gallery_title">Mekânı keşfedin</h2></div>
       <div id="gallery-preview" class="gallery"></div>
-      <p class="mt"><a class="btn btn-dark" href="/venue">Galeriye bak</a></p>
+      <p class="mt"><a class="btn btn-dark" href="/venue" data-copy="home.gallery_button">Galeriye bak</a></p>
     </div>
   </section>
 
   <section class="band-pink">
     <div class="wrap split">
-      <div><span class="eyebrow">Bizi bulun</span><h2>Balatçık, Çiğli</h2><p data-site-address>Balatçık, 8911/6. Sk. No: 3/A, 35620 Çiğli/İzmir</p><div class="hero-actions"><a class="btn btn-dark" href="/location">Konum ve saatler</a><a data-site-instagram class="btn btn-ghost" href="https://www.instagram.com/bumbunnycoffee/" target="_blank" rel="noopener">@bumbunnycoffee</a></div></div>
-      <div class="card"><h3>Kahve + tatlı kampanyası</h3><div id="campaign"><p class="state">Yükleniyor…</p></div></div>
+      <div><span class="eyebrow" data-copy="home.visit_label">Bizi bulun</span><h2 data-copy="home.visit_title">Balatçık, Çiğli</h2><p data-site-address>Balatçık, 8911/6. Sk. No: 3/A, 35620 Çiğli/İzmir</p><div class="hero-actions"><a class="btn btn-dark" href="/location" data-copy="home.visit_button">Konum ve saatler</a><a data-site-instagram class="btn btn-ghost" href="https://www.instagram.com/bumbunnycoffee/" target="_blank" rel="noopener" data-copy="home.instagram_button">@bumbunnycoffee</a></div></div>
+      <div class="card"><h3 data-copy="home.campaign_title">Kahve + tatlı kampanyası</h3><div id="campaign"><p class="state">Yükleniyor…</p></div></div>
     </div>
   </section>
 </main>
