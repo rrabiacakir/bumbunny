@@ -1,7 +1,7 @@
 import copy
 import unittest
 from decimal import Decimal
-from backend.site_settings import DEFAULTS, validate_settings
+from backend.site_settings import DEFAULTS, COPY_FIELDS, validate_settings, validate_copy, render_copy
 from backend.pricing import bulk_prices
 from backend.event_policy import collection_policy
 from backend import seed_data as seed
@@ -34,6 +34,24 @@ class LogicTests(unittest.TestCase):
             data['site_images']['home'] = bad
             with self.assertRaises(ValueError):
                 validate_settings(data)
+    def test_site_copy(self):
+        legacy = copy.deepcopy(DEFAULTS)
+        legacy.pop('site_copy')
+        legacy.pop('site_images')
+        self.assertEqual(validate_settings(legacy), DEFAULTS)
+        self.assertEqual(validate_copy({'home.hero_title': '   '}), {})
+        self.assertEqual(validate_copy({'home.hero_title': COPY_FIELDS['home.hero_title']['default']}), {})
+        for bad in ({'unknown': 'x'}, {'home.hero_title': 3}, {'home.hero_title': 'x'*121}):
+            with self.assertRaises(ValueError):
+                validate_copy(bad)
+        values = validate_copy({'home.hero_title': '<script>alert(1)</script>', 'seo.home.title': '"Test" & cafe'})
+        html = '<title>Old</title><meta property="og:title" content="Old"><span data-copy="home.hero_title">Old</span><p>Fixed</p>'
+        rendered = render_copy(html, 'index.html', values)
+        self.assertNotIn('<script>', rendered)
+        self.assertIn('&lt;script&gt;', rendered)
+        self.assertIn('&quot;Test&quot; &amp; cafe', rendered)
+        self.assertIn('<p>Fixed</p>', rendered)
+        self.assertEqual(render_copy(html, 'index.html', {}), html)
     def test_event_policy(self):
         settings = copy.deepcopy(DEFAULTS)
         demo = {"DEMO_MODE":True}

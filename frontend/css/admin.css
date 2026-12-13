@@ -108,3 +108,14 @@ legend { font-weight: 800; color: var(--forest); padding-inline: .4rem; }
 .share-preview-card p { margin:.35rem 0; }
 .share-preview input { width:100%; }
 .share-preview .actions { flex-wrap:wrap; justify-content:flex-start; }
+
+/* Owner-managed site copy editor */
+.copy-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:1rem; }
+.copy-field { min-width:0; display:grid; align-content:start; gap:.65rem; overflow-wrap:anywhere; }
+.copy-field textarea { resize:vertical; }
+.copy-field-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.copy-field details p { margin:.5rem 0 0; color:var(--muted); }
+.copy-toolbar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:1rem; }
+.copy-toolbar p { grid-column:1/-1; margin:0; }
+.copy-save { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.copy-save p { flex:1 1 100%; margin:0; }

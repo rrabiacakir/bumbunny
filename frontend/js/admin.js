@@ -3,7 +3,7 @@
 
 const state = { me: null, categories: [], tags: [], products: [] };
 const PRODUCTS_KEY = ["products", "", false];
-const TABS = [["dashboard", "Özet"], ["settings", "İşletme Ayarları"], ["products", "Ürünler"], ["categories", "Kategoriler"], ["events", "Organizasyon Talepleri"], ["gallery", "Galeri"], ["campaigns", "Kampanyalar"], ["audit", "İşlem kayıtları"]];
+const TABS = [["dashboard", "Özet"], ["settings", "İşletme Ayarları"], ["content", "Site Metinleri"], ["products", "Ürünler"], ["categories", "Kategoriler"], ["events", "Organizasyon Talepleri"], ["gallery", "Galeri"], ["campaigns", "Kampanyalar"], ["audit", "İşlem kayıtları"]];
 const panel = h("main", { id: "panel", tabindex: "-1" });
 const tabBar = h("nav", { class: "tabs", "aria-label": "Admin sections" });
 
@@ -362,10 +362,10 @@ function openPasswordForm() {
 }
 
 // ---------------------------------------------------------------- iskelet
-const VIEWS = { dashboard: renderDashboard, settings: renderSettings, products: renderProducts, categories: renderCategories, events: renderEvents, gallery: renderGallery, campaigns: renderCampaigns, audit: renderAudit };
+const VIEWS = { dashboard: renderDashboard, settings: renderSettings, content: renderContentEditor, products: renderProducts, categories: renderCategories, events: renderEvents, gallery: renderGallery, campaigns: renderCampaigns, audit: renderAudit };
 
 function show(tab) {
-  if (!VIEWS[tab] || (["audit","settings"].includes(tab) && !isOwner())) tab = "products";
+  if (!VIEWS[tab] || (["audit","settings","content"].includes(tab) && !isOwner())) tab = "products";
   history.replaceState(null, "", "#" + tab);
   $$("a", tabBar).forEach((a) => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   panel.replaceChildren(h("p", { class: "empty" }, "Yükleniyor…"));
@@ -374,7 +374,7 @@ function show(tab) {
 
 async function boot() {
   try { state.me = await api("/auth/me"); } catch { location.href = "/admin/login"; return; }
-  tabBar.replaceChildren(...TABS.filter(([k]) => !["audit","settings"].includes(k) || isOwner()).map(([k, label]) =>
+  tabBar.replaceChildren(...TABS.filter(([k]) => !["audit","settings","content"].includes(k) || isOwner()).map(([k, label]) =>
     h("a", { href: "#" + k, dataset: { tab: k }, onclick: (e) => { e.preventDefault(); show(k); } }, label)));
   $("#app").replaceChildren(
     h("header", { class: "admin-top" }, h("div", { class: "wrap-admin top-inner" },
@@ -424,6 +424,60 @@ async function downloadQR() {
     const a=h("a",{href:url,download:"bum-bunny-menu-qr.png"}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
 }
+async function renderContentEditor() {
+  const data=await api("/settings/content");
+  const defs=data.fields, saved={...data.values}, draft={};
+  const groups=[...new Set(Object.values(defs).map(d=>d.group))];
+  const select=h("select",{"aria-label":"Sayfa veya bölüm"},groups.map(group=>h("option",{value:group},group)));
+  const search=h("input",{type:"search",placeholder:"Metin veya başlık ara…","aria-label":"Site metni ara"});
+  const fields=h("div",{class:"copy-fields"});
+  const status=h("p",{role:"status",class:"small"});
+  const save=h("button",{type:"submit",class:"btn btn-amber",disabled:true},"Değişiklikleri kaydet");
+  const valueOf=key=>Object.hasOwn(draft,key)?draft[key]:(saved[key]??defs[key].default);
+  function changed() {
+    save.disabled=Object.keys(draft).length===0;
+    status.textContent=save.disabled?"Kaydedilmemiş değişiklik yok.":Object.keys(draft).length+" alan kaydedilmeyi bekliyor.";
+  }
+  function setDraft(key,value) {
+    if(value===(saved[key]??defs[key].default))delete draft[key]; else draft[key]=value;
+    changed();
+  }
+  function draw() {
+    const term=search.value.trim().toLocaleLowerCase("tr");
+    const list=Object.entries(defs).filter(([key,d])=>term?(d.label+" "+d.group+" "+valueOf(key)).toLocaleLowerCase("tr").includes(term):d.group===select.value);
+    fields.replaceChildren(...list.map(([key,d])=>{
+      const input=d.max>150?h("textarea",{rows:3,maxlength:d.max}):h("input",{type:"text",maxlength:d.max});
+      input.value=valueOf(key);
+      const count=h("small",{class:"muted"},input.value.length+" / "+d.max);
+      input.addEventListener("input",()=>{count.textContent=input.value.length+" / "+d.max;setDraft(key,input.value);});
+      const reset=h("button",{type:"button",class:"btn btn-sm btn-light",onclick:()=>{input.value=d.default;count.textContent=input.value.length+" / "+d.max;setDraft(key,d.default);}},"Varsayılana dön");
+      return h("div",{class:"card copy-field"},h("small",{},d.group),field(d.label,input,key),h("div",{class:"copy-field-bottom"},count,reset),h("details",{},h("summary",{},"Orijinal metin"),h("p",{},d.default)));
+    }));
+    if(!list.length)fields.replaceChildren(h("p",{class:"empty"},"Aramanıza uygun metin bulunamadı."));
+  }
+  select.addEventListener("change",()=>{search.value="";draw();});
+  search.addEventListener("input",draw);
+  const form=h("form",{class:"form copy-editor"},h("div",{class:"card copy-toolbar"},field("Sayfa veya bölüm",select,"group"),field("Tüm metinlerde ara",search,"search"),h("p",{class:"small"},"Boş bırakılan metin varsayılanına döner. Kaydetmeden önce değişikliklerinizi kontrol edin.")),fields,h("div",{class:"card copy-save"},status,save,h("a",{class:"btn btn-light",href:"/",target:"_blank",rel:"noopener"},"Müşteri sitesini aç")));
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!Object.keys(draft).length)return;
+    const payload={...draft};
+    save.disabled=true;
+    const controls=$("input,textarea,select,button",form); controls.forEach(el=>el.disabled=true);
+    try {
+      const values=await api("/settings/content",{method:"PUT",body:payload});
+      for(const key of Object.keys(saved))delete saved[key];
+      Object.assign(saved,values);
+      for(const key of Object.keys(draft))delete draft[key];
+      toast("Site metinleri kaydedildi.");
+      draw();
+    } catch(err){toast(err.message||"Metinler kaydedilemedi.","error");}
+    finally{controls.forEach(el=>el.disabled=false);changed();}
+  });
+  panel.replaceChildren(h("h1",{},"Site metinleri"),h("p",{},"Müşteri sitesindeki başlıkları, açıklamaları, butonları ve paylaşım metinlerini kod kullanmadan düzenleyin. Ürünler ve kampanyalar kendi bölümlerinden yönetilir. Zorunlu güvenlik ve kişisel veri bildirimleri bu bölümden değiştirilemez."),form);
+  draw();changed();
+}
+
 async function renderSettings() {
   const s=await api("/settings");
   const defs=[["address","Adres",250],["instagram","Instagram HTTPS bağlantısı",200],["phone","Telefon (+90…)",25],["whatsapp","WhatsApp (+90…)",25],["announcement","Duyuru",250]];

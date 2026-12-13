@@ -59,3 +59,6 @@ Schedule nightly using your server scheduler, monitor failures, use encryption a
 
 ## Site branding
 OWNER users can upload or reset home image, organization image and header logo under İşletme Ayarları. Existing settings receive defaults for missing image slots; no schema migration or reseeding is needed. Uploads share the configured persistent UPLOAD_DIR. Verify the Railway volume before uploading and test replacement, reset, access control and persistence on a staging copy. The Open Graph images use the committed default photos. Complete and approve the privacy notice and processing arrangements before collecting real event requests.
+
+## Owner-managed site copy
+The OWNER-only Site Metinleri tab edits public copy, navigation labels, selected placeholders and page SEO metadata. Changes are stored as a sparse site_copy map in existing site_settings JSON; old settings remain compatible and no schema migration/reseed is required. Each field has a length limit and reset-to-default option. HTML is escaped server-side and dynamic copy is inserted as text, not HTML. Legal notices and safety/validation messages are not editable here. Verify saves, resets, authorization and updated public metadata in staging before enabling on the live site.

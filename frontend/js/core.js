@@ -137,25 +137,28 @@ function hoursStatus(hours, now = new Date()) {
 }
 function isSiteUpload(url) { return typeof url === "string" && /^\/uploads\/[a-f0-9]{32}\.webp$/.test(url); }
 
+function copyText(values,key,fallback) { return typeof values?.[key] === "string" && values[key].trim() ? values[key] : fallback; }
+
 function mountChrome(active) {
   const links = [["/", "Ana Sayfa", "home"], ["/menu", "Menü", "menu"], ["/venue", "Mekân", "venue"], ["/organizasyon", "Organizasyon", "events"], ["/location", "Konum", "location"]];
   const nav = h("nav", { class: "site-nav", id: "site-nav", "aria-label": "Ana menü" },
-    links.map(([href, label, key]) => h("a", { href, "aria-current": key === active ? "page" : false }, label)));
+    links.map(([href, label, key]) => h("a", { href, "aria-current": key === active ? "page" : false, "data-copy": "nav."+key }, label)));
   const toggle = h("button", { class: "nav-toggle", "aria-expanded": "false", "aria-controls": "site-nav", "aria-label": "Menüyü aç veya kapat",
     onclick: () => { const open = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); } }, h("span"));
   const brand = h("a", { class: "brand", href: "/", "aria-label": "Bum Bunny Coffee – ana sayfa" });
   brand.insertAdjacentHTML("afterbegin", LOGO); // sabit, güvenilir SVG
-  brand.append("Bum Bunny");
+  brand.append(h("span",{"data-copy":"brand.name"},"Bum Bunny"));
   $("#site-header").replaceWith(h("header", { class: "site-header" }, h("div", { class: "wrap" }, brand, toggle, nav)));
 
   const footer = h("footer", { class: "site-footer" }, h("div", { class: "wrap" },
-    h("div", {}, h("h3", {}, "Bum Bunny Coffee"), h("p", {}, "Balatçık, İzmir’de taş kemerleri ve sıcak atmosferiyle bir konsept kafe."),
-      h("p", { class: "small" }, "Costa Coffee ile")),
-    h("div", {}, h("h3", {}, "Ziyaret"), h("p", { id: "footer-address" }, SITE.address), h("a", { id: "footer-map", href: SITE.mapsUrl, target: "_blank", rel: "noopener" }, "Yol tarifi")),
-    h("div", {}, h("h3", {}, "Takip edin"), h("a", { id: "footer-instagram", href: SITE.instagram, target: "_blank", rel: "noopener" }, "@bumbunnycoffee"),
-      h("p", { class: "small" }, h("a", { href: "/organizasyon" }, "Organizasyon talebi")))));
+    h("div", {}, h("h3", {"data-copy":"footer.name"}, "Bum Bunny Coffee"), h("p", {"data-copy":"footer.about"}, "Balatçık, İzmir’de taş kemerleri ve sıcak atmosferiyle bir konsept kafe."),
+      h("p", { class: "small", "data-copy":"footer.coffee" }, "Costa Coffee ile")),
+    h("div", {}, h("h3", {"data-copy":"footer.visit"}, "Ziyaret"), h("p", { id: "footer-address" }, SITE.address), h("a", { id: "footer-map", "data-copy":"footer.map", href: SITE.mapsUrl, target: "_blank", rel: "noopener" }, "Yol tarifi")),
+    h("div", {}, h("h3", {"data-copy":"footer.follow"}, "Takip edin"), h("a", { id: "footer-instagram", "data-copy":"footer.instagram", href: SITE.instagram, target: "_blank", rel: "noopener" }, "@bumbunnycoffee"),
+      h("p", { class: "small" }, h("a", { href: "/organizasyon", "data-copy":"footer.event" }, "Organizasyon talebi")))));
   $("#site-footer").replaceWith(footer);
-  api("/settings").then(s => {
+  return api("/settings").then(s => {
+    const values=s.site_copy || {};
     $("#footer-address").textContent = s.address;
     $("#footer-map").href = directions(s.address);
     const ig = $("#footer-instagram");
@@ -166,7 +169,7 @@ function mountChrome(active) {
       update(); setInterval(update, 60000);
     }
     if (typeof s.whatsapp === "string" && /^\+[1-9][0-9]{7,14}$/.test(s.whatsapp)) {
-      document.body.append(h("a", {class:"whatsapp-float", href:"https://wa.me/"+s.whatsapp.slice(1), target:"_blank", rel:"noopener noreferrer", "aria-label":"WhatsApp üzerinden iletişim"}, "WhatsApp"));
+      document.body.append(h("a", {class:"whatsapp-float", href:"https://wa.me/"+s.whatsapp.slice(1), target:"_blank", rel:"noopener noreferrer", "aria-label":"WhatsApp üzerinden iletişim"}, copyText(values,"shared.whatsapp","WhatsApp")));
       document.body.classList.add("has-whatsapp");
     }
     const images = s.site_images || {};
@@ -186,7 +189,11 @@ function mountChrome(active) {
     }
     if (s.announcement) $(".site-header").after(h("div", {class:"demo-notice", role:"status"}, s.announcement));
     for (const el of $$("[data-site-address]")) el.textContent = s.address;
-    for (const el of $$("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
+    for (const el of $("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
+    // Apply only explicit text nodes; the server also renders public HTML for SEO.
+    for (const el of $("[data-copy]")) { const value=values[el.dataset.copy]; if(typeof value==="string"&&value.trim()) el.textContent=value; }
+    for (const el of $("[data-copy-placeholder]")) { const value=values[el.dataset.copyPlaceholder]; if(typeof value==="string"&&value.trim()) el.placeholder=value; }
+    return values;
   }).catch(() => { const status=$("#home-hours-status"); if(status){status.textContent="Çalışma saatleri doğrulanamadı";status.dataset.state="unknown";status.hidden=false;} });
 }
 
