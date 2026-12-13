@@ -1,18 +1,5 @@
 mountChrome("location");
 
-function hoursStatus(hours, now = new Date()) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Istanbul", weekday:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
-  const days = ["mon","tue","wed","thu","fri","sat","sun"];
-  const index = days.indexOf(parts.weekday.toLowerCase());
-  const current = hours[days[index]], previous = hours[days[(index+6)%7]];
-  const time = parts.hour + ":" + parts.minute;
-  const pair = v => v && v !== "closed" ? v.split("-") : null;
-  const today = pair(current), yesterday = pair(previous);
-  if (yesterday && yesterday[0] > yesterday[1] && time < yesterday[1]) return "Şu an açık (normal çalışma saatleri)";
-  if (today && time >= today[0] && (today[0] > today[1] || time < today[1])) return "Şu an açık (normal çalışma saatleri)";
-  if (!current || !previous) return "Şu anki durum doğrulanamadı";
-  return "Şu an kapalı (normal çalışma saatleri)";
-}
 (async () => {
   const details = $("#business-details");
   try {
