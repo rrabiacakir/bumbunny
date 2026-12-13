@@ -90,8 +90,12 @@ def create_app(config_object=Config) -> Flask:
             elif base:
                 canonical = base + request.path
                 html = html.replace('content="/img/', f'content="{escape(base)}/img/')
-                html = html.replace('</head>', f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}"></head>', 1)
-            return make_response(html)
+                html = html.replace('</head>', f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Bum Bunny Coffee"><meta name="twitter:card" content="summary_large_image"></head>', 1)
+            # Version shared assets to avoid old cached JavaScript after deployments.
+            html = html.replace('/js/core.js"', '/js/core.js?v=20261214-hours"').replace('/css/styles.css"', '/css/styles.css?v=20261214-hours"')
+            response = make_response(html)
+            response.headers["Cache-Control"] = "no-cache"
+            return response
         return send_from_directory(directory, name)
 
     @app.get("/")
