@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from db import query, execute, transaction
 from imaging import save_upload, delete_upload
 from security import admin_required, current_admin
-from site_settings import DEFAULTS, SITE_IMAGE_SLOTS, validate_settings
+from site_settings import DEFAULTS, SITE_IMAGE_SLOTS, COPY_FIELDS, validate_copy, validate_settings
 from utils import ApiError, audit
 
 bp = Blueprint('settings', __name__, url_prefix='/api')
@@ -39,6 +39,7 @@ def update_settings():
     with transaction():
         current = _locked_settings()
         data['site_images'] = current['site_images']
+        data['site_copy'] = current['site_copy']
         _store(data)
         audit(current_admin(), 'UPDATE', 'site_settings', 1, 'Public business settings updated')
     return jsonify(data)
@@ -77,3 +78,28 @@ def reset_site_image(slot):
     if old and old not in data['site_images'].values():
         delete_upload(old)
     return jsonify(data['site_images'])
+
+@bp.get('/settings/content')
+@admin_required('OWNER')
+def read_content():
+    response = jsonify({'fields': COPY_FIELDS, 'values': get_settings()['site_copy']})
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+@bp.put('/settings/content')
+@admin_required('OWNER')
+def update_content():
+    payload = request.get_json(silent=True)
+    try:
+        changes = validate_copy(payload)
+    except (ValueError, TypeError) as exc:
+        raise ApiError(422, str(exc))
+    with transaction():
+        data = _locked_settings()
+        # Merge only submitted fields so separate groups and concurrent image edits survive.
+        for key in payload:
+            data['site_copy'].pop(key, None)
+        data['site_copy'].update(changes)
+        _store(data)
+        audit(current_admin(), 'UPDATE', 'site_settings', 1, 'Site copy: ' + ', '.join(sorted(payload)))
+    return jsonify(data['site_copy'])
