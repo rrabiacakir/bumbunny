@@ -111,6 +111,10 @@ def create_app(config_object=Config) -> Flask:
     def organization():
         return page("", "events.html")
 
+    @app.get("/aydinlatma-metni")
+    def privacy_notice():
+        return page("", "privacy.html")
+
     @app.get("/location")
     def location():
         return page("", "location.html")
