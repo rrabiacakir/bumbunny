@@ -44,17 +44,20 @@ async function api(path, { method = "GET", body, form } = {}) {
   else if (body !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
   let res;
   try {
-    res = await fetch("/api" + path, { method, headers, body: payload, credentials: "same-origin", signal: AbortSignal.timeout(10000) });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try { res = await fetch("/api" + path, { method, headers, body: payload, credentials: "same-origin", signal: controller.signal }); }
+    finally { clearTimeout(timer); }
   } catch {
-    throw new ApiError(0, "You seem to be offline. Please check your connection.");
+    throw new ApiError(0, "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.");
   }
   if (res.status === 204) return null;
   let data = null;
   try { data = await res.json(); } catch { /* boş gövde */ }
-  if (!res.ok) throw new ApiError(res.status, (data && data.error) || "Something went wrong.", data && data.details);
-  if (data === null) throw new ApiError(res.status, "Invalid API response. Start the Flask server or local preview.");
+  if (!res.ok) throw new ApiError(res.status, (data && data.error) || "Bir sorun oluştu.", data && data.details);
+  if (data === null) throw new ApiError(res.status, "Sunucudan geçerli yanıt alınamadı.");
   if (res.headers.get("X-Cache") === "STALE" && !$("#stale-notice")) {
-    document.body.prepend(h("div", {id: "stale-notice", class: "demo-notice", role: "status"}, "Connection unavailable. Showing last saved information; prices may have changed."));
+    document.body.prepend(h("div", {id: "stale-notice", class: "demo-notice", role: "status"}, "Bağlantı yok. Son kaydedilen bilgiler gösteriliyor; fiyatlar değişmiş olabilir."));
   }
   return data;
 }
@@ -111,13 +114,28 @@ const SITE = {
   instagram: "https://www.instagram.com/bumbunnycoffee/",
 };
 
+function hoursStatus(hours, now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Istanbul", weekday:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
+  const days = ["mon","tue","wed","thu","fri","sat","sun"];
+  const index = days.indexOf(parts.weekday.toLowerCase());
+  const current = hours[days[index]], previous = hours[days[(index+6)%7]];
+  const time = parts.hour + ":" + parts.minute;
+  const pair = v => v && v !== "closed" ? v.split("-") : null;
+  const today = pair(current), yesterday = pair(previous);
+  if (yesterday && yesterday[0] > yesterday[1] && time < yesterday[1]) return "Şu an açık (normal çalışma saatleri)";
+  if (today && time >= today[0] && (today[0] > today[1] || time < today[1])) return "Şu an açık (normal çalışma saatleri)";
+  if (!current || !previous) return "Şu anki durum doğrulanamadı";
+  return "Şu an kapalı (normal çalışma saatleri)";
+}
+function isSiteUpload(url) { return typeof url === "string" && /^\/uploads\/[a-f0-9]{32}\.webp$/.test(url); }
+
 function mountChrome(active) {
   const links = [["/", "Ana Sayfa", "home"], ["/menu", "Menü", "menu"], ["/venue", "Mekân", "venue"], ["/organizasyon", "Organizasyon", "events"], ["/location", "Konum", "location"]];
-  const nav = h("nav", { class: "site-nav", id: "site-nav", "aria-label": "Main" },
+  const nav = h("nav", { class: "site-nav", id: "site-nav", "aria-label": "Ana menü" },
     links.map(([href, label, key]) => h("a", { href, "aria-current": key === active ? "page" : false }, label)));
-  const toggle = h("button", { class: "nav-toggle", "aria-expanded": "false", "aria-controls": "site-nav", "aria-label": "Toggle menu",
+  const toggle = h("button", { class: "nav-toggle", "aria-expanded": "false", "aria-controls": "site-nav", "aria-label": "Menüyü aç veya kapat",
     onclick: () => { const open = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); } }, h("span"));
-  const brand = h("a", { class: "brand", href: "/", "aria-label": "Bum Bunny Coffee – home" });
+  const brand = h("a", { class: "brand", href: "/", "aria-label": "Bum Bunny Coffee – ana sayfa" });
   brand.insertAdjacentHTML("afterbegin", LOGO); // sabit, güvenilir SVG
   brand.append("Bum Bunny");
   $("#site-header").replaceWith(h("header", { class: "site-header" }, h("div", { class: "wrap" }, brand, toggle, nav)));
@@ -134,6 +152,30 @@ function mountChrome(active) {
     $("#footer-map").href = directions(s.address);
     const ig = $("#footer-instagram");
     if (s.instagram) { ig.href = s.instagram; ig.textContent = "Instagram"; } else ig.remove();
+    const openStatus = $("#home-hours-status");
+    if (openStatus && s.hours) {
+      const update = () => { openStatus.textContent = hoursStatus(s.hours); openStatus.hidden = false; };
+      update(); setInterval(update, 60000);
+    }
+    if (typeof s.whatsapp === "string" && /^\+[1-9][0-9]{7,14}$/.test(s.whatsapp)) {
+      document.body.append(h("a", {class:"whatsapp-float", href:"https://wa.me/"+s.whatsapp.slice(1), target:"_blank", rel:"noopener noreferrer", "aria-label":"WhatsApp üzerinden iletişim"}, "WhatsApp"));
+      document.body.classList.add("has-whatsapp");
+    }
+    const images = s.site_images || {};
+    for (const [slot, selector] of [["home","#home-cover"],["event","#event-cover"]]) {
+      const img = $(selector), url = images[slot];
+      if (img && isSiteUpload(url)) {
+        const fallback = img.getAttribute("src");
+        img.addEventListener("error", () => { img.src = fallback; }, {once:true});
+        img.src = url;
+        img.alt = slot === "home" ? "Bum Bunny Coffee" : "Bum Bunny organizasyon mekânı";
+      }
+    }
+    if (isSiteUpload(images.logo)) {
+      const logo = h("img", {class:"site-logo", alt:"", width:44, height:44});
+      logo.addEventListener("error", () => { logo.remove(); if (!brand.querySelector("svg")) brand.insertAdjacentHTML("afterbegin", LOGO); }, {once:true});
+      brand.querySelector("svg")?.remove(); brand.prepend(logo); logo.src=images.logo;
+    }
     if (s.announcement) $(".site-header").after(h("div", {class:"demo-notice", role:"status"}, s.announcement));
     for (const el of $$("[data-site-address]")) el.textContent = s.address;
     for (const el of $$("[data-site-instagram]")) { if (s.instagram) el.href = s.instagram; else el.hidden = true; }
@@ -153,7 +195,7 @@ function productCard(p, { showCategory = false } = {}) {
       p.description ? h("p", { class: "desc" }, p.description) : null,
       p.tags.length ? h("div", { class: "tags" }, p.tags.map((t) => h("span", { class: "tag" }, t.name))) : null,
       h("div", { class: "prices" }, p.variants.map((v) =>
-        h("span", { class: "price" }, p.variants.length > 1 || v.label !== "Regular" ? h("small", {}, v.label) : null, formatPrice(v.price))))));
+        h("span", { class: "price" }, p.variants.length > 1 || v.label !== "Regular" ? h("small", {}, ({"Regular":"Normal","Small":"Küçük","Medium":"Orta","Large":"Büyük"})[v.label] || v.label) : null, formatPrice(v.price))))));
 }
 
 function skeletons(n = 3) { return Array.from({ length: n }, () => h("div", { class: "skeleton" })); }

@@ -24,10 +24,10 @@ function modal(title, body, wide = false) {
   return dlg;
 }
 
-function confirmBox(message, okLabel = "Delete") {
+function confirmBox(message, okLabel = "Sil") {
   return new Promise((resolve) => {
     const dlg = modal("Are you sure?", h("div", {}, h("p", {}, message), h("div", { class: "actions" },
-      h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "Cancel"),
+      h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "İptal"),
       h("button", { class: "btn btn-danger", type: "button", onclick: () => { resolve(true); dlg.close(); } }, okLabel))));
     dlg.addEventListener("close", () => resolve(false));
   });
@@ -82,8 +82,8 @@ function renderProducts() {
         h("td", {}, p.category.name), h("td", {}, priceText(p)),
         h("td", {}, h("label", { class: "switch" }, sw, h("span", { class: "track" }))),
         h("td", { class: "row-actions" },
-          h("button", { class: "btn btn-sm", type: "button", onclick: () => openProductForm(p) }, "Edit"),
-          h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: () => deleteProduct(p) }, "Delete")));
+          h("button", { class: "btn btn-sm", type: "button", onclick: () => openProductForm(p) }, "Düzenle"),
+          h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: () => deleteProduct(p) }, "Sil")));
     }), "Products"));
   };
 
@@ -148,12 +148,12 @@ function openProductForm(product) {
     thumbs.replaceChildren(...(figs.length ? figs : [h("p", { class: "muted" }, "No photos yet.")]));
   };
   const refreshCurrent = async () => { current = await api(`/products/${current.id}`); drawImages(); await loadProducts(); renderProducts(); };
-  const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", "aria-label": "Photo file" });
+  const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", "aria-label": "Fotoğraf dosyası" });
   const upload = h("button", { class: "btn btn-sm", type: "button", onclick: () => run(async () => {
-    if (!file.files[0]) { toast("Choose a photo first.", "error"); return; }
+    if (!file.files[0]) { toast("Önce bir fotoğraf seçin.", "error"); return; }
     const fd = new FormData(); fd.append("image", file.files[0]);
-    await api(`/products/${current.id}/images`, { method: "POST", form: fd }); file.value = ""; await refreshCurrent(); toast("Photo added.");
-  }) }, "Upload photo");
+    await api(`/products/${current.id}/images`, { method: "POST", form: fd }); file.value = ""; await refreshCurrent(); toast("Fotoğraf eklendi.");
+  }) }, "Fotoğraf yükle");
 
   const form = h("form", { class: "form", novalidate: true },
     h("div", { class: "row" }, field("Name", name, "name"), field("Category", cat, "category_id")),
@@ -165,7 +165,7 @@ function openProductForm(product) {
     h("fieldset", {}, h("legend", {}, "Tags"), tagBox),
     isNew ? h("p", { class: "muted" }, "You can add photos after saving the product.")
           : h("fieldset", {}, h("legend", {}, "Photos"), thumbs, h("div", { class: "upload-row" }, file, upload)),
-    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "Cancel"),
+    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "İptal"),
       h("button", { class: "btn btn-amber", type: "submit" }, isNew ? "Create product" : "Save changes")));
 
   if (!isNew) drawImages();
@@ -196,8 +196,8 @@ function openProductForm(product) {
 function renderCategories() {
   const rows = state.categories.map((c) => h("tr", {},
     h("td", {}, h("strong", {}, c.name)), h("td", {}, "/menu/" + c.slug), h("td", {}, String(c.sort_order)), h("td", {}, String(c.product_count)),
-    h("td", { class: "row-actions" }, h("button", { class: "btn btn-sm", type: "button", onclick: () => openCategoryForm(c) }, "Edit"),
-      isOwner() ? h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: () => deleteCategory(c) }, "Delete") : null)));
+    h("td", { class: "row-actions" }, h("button", { class: "btn btn-sm", type: "button", onclick: () => openCategoryForm(c) }, "Düzenle"),
+      isOwner() ? h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: () => deleteCategory(c) }, "Sil") : null)));
   panel.replaceChildren(h("div", { class: "toolbar" }, h("h1", {}, "Categories"),
     h("button", { class: "btn btn-amber", type: "button", onclick: () => openCategoryForm(null) }, "+ Add category")),
     table(["Name", "Page", "Order", "Products", ""], rows, "Categories"));
@@ -207,7 +207,7 @@ function openCategoryForm(c) {
   const name = h("input", { name: "name", maxlength: 60, required: true, value: c ? c.name : "" });
   const order = h("input", { name: "sort_order", type: "number", min: 0, max: 999, value: c ? c.sort_order : "" , placeholder: "auto"});
   const form = h("form", { class: "form", novalidate: true }, field("Name", name, "name"), field("Order (lower comes first)", order, "sort_order"),
-    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "Cancel"), h("button", { class: "btn btn-amber", type: "submit" }, "Save")));
+    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "İptal"), h("button", { class: "btn btn-amber", type: "submit" }, "Kaydet")));
   const dlg = modal(c ? "Edit category" : "New category", form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -250,7 +250,7 @@ async function renderEvents() {
 
 // ---------------------------------------------------------------- GALERİ
 async function renderGallery() {
-  const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", required: true, "aria-label": "Photo file" });
+  const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", required: true, "aria-label": "Fotoğraf dosyası" });
   const caption = h("input", { maxlength: 120, placeholder: "Caption (optional)", "aria-label": "Caption" });
   const grid = h("div", { class: "thumbs big" });
   const draw = async () => {
@@ -259,18 +259,18 @@ async function renderGallery() {
       h("img", { src: g.url, alt: g.caption || "" }),
       h("figcaption", {}, g.caption || "—"),
       h("button", { class: "icon-btn", type: "button", "aria-label": "Delete photo", onclick: async () => {
-        if (await confirmBox("Delete this photo from the gallery?")) {
-          await run(async () => { await api(`/gallery/${g.id}`, { method: "DELETE" }); toast("Photo deleted."); await draw(); });
+        if (await confirmBox("Bu fotoğraf galeriden silinsin mi?")) {
+          await run(async () => { await api(`/gallery/${g.id}`, { method: "DELETE" }); toast("Fotoğraf silindi."); await draw(); });
         }
       } }, "✕")));
     grid.replaceChildren(...(figs.length ? figs : [h("p", { class: "empty" }, "No photos yet.")]));
   };
   const form = h("form", { class: "upload-row", onsubmit: (e) => { e.preventDefault(); run(async () => {
-    if (!file.files[0]) { toast("Choose a photo first.", "error"); return; }
+    if (!file.files[0]) { toast("Önce bir fotoğraf seçin.", "error"); return; }
     const fd = new FormData(); fd.append("image", file.files[0]); fd.append("caption", caption.value);
-    await api("/gallery", { method: "POST", form: fd }); form.reset(); toast("Photo added."); await draw(); }); } },
-    file, caption, h("button", { class: "btn btn-amber", type: "submit" }, "Upload to gallery"));
-  panel.replaceChildren(h("div", { class: "toolbar" }, h("h1", {}, "Venue gallery")), h("div", { class: "card" }, form), grid);
+    await api("/gallery", { method: "POST", form: fd }); form.reset(); toast("Fotoğraf eklendi."); await draw(); }); } },
+    file, caption, h("button", { class: "btn btn-amber", type: "submit" }, "Galeriye yükle"));
+  panel.replaceChildren(h("div", { class: "toolbar" }, h("h1", {}, "Mekân galerisi")), h("div", { class: "card" }, form), grid);
   await run(draw);
 }
 
@@ -295,9 +295,9 @@ async function renderCampaigns() {
         h("p", {}, c.description || ""),
         h("p", {}, h("strong", {}, formatPrice(c.max_price)), ` · ${count(c, "DESSERT")} desserts · ${count(c, "DRINK")} drinks`),
         h("div", { class: "row-actions" },
-          h("button", { class: "btn btn-sm", type: "button", onclick: () => openCampaignForm(c, load) }, "Edit"),
+          h("button", { class: "btn btn-sm", type: "button", onclick: () => openCampaignForm(c, load) }, "Düzenle"),
           h("button", { class: "btn btn-sm", type: "button", onclick: toggle }, c.is_active ? "Turn off" : "Turn on"),
-          isOwner() ? h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: remove }, "Delete") : null));
+          isOwner() ? h("button", { class: "btn btn-sm btn-danger-ghost", type: "button", onclick: remove }, "Sil") : null));
     });
     body.replaceChildren(...(cards.length ? cards : [h("p", { class: "empty" }, "No campaigns yet.")]));
   });
@@ -323,7 +323,7 @@ function openCampaignForm(c, reload) {
     field("Description", desc, "description"),
     h("label", { class: "check" }, active, "Show on the website"),
     dessertBox, drinkBox, h("div", { class: "field", dataset: { name: "products" } }, h("span", { class: "err" })),
-    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "Cancel"), h("button", { class: "btn btn-amber", type: "submit" }, "Save campaign")));
+    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "İptal"), h("button", { class: "btn btn-amber", type: "submit" }, "Save campaign")));
   const dlg = modal(c ? "Edit campaign" : "New campaign", form, true);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -352,7 +352,7 @@ function openPasswordForm() {
   const cur = h("input", { type: "password", autocomplete: "current-password", name: "current_password" });
   const next = h("input", { type: "password", autocomplete: "new-password", name: "new_password", minlength: 10 });
   const form = h("form", { class: "form", novalidate: true }, field("Current password", cur, "current_password"), field("New password (min. 10 characters)", next, "new_password"),
-    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "Cancel"), h("button", { class: "btn btn-amber", type: "submit" }, "Change password")));
+    h("div", { class: "actions" }, h("button", { class: "btn btn-ghost", type: "button", onclick: () => dlg.close() }, "İptal"), h("button", { class: "btn btn-amber", type: "submit" }, "Change password")));
   const dlg = modal("Change password", form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -368,7 +368,7 @@ function show(tab) {
   if (!VIEWS[tab] || (["audit","settings"].includes(tab) && !isOwner())) tab = "products";
   history.replaceState(null, "", "#" + tab);
   $$("a", tabBar).forEach((a) => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
-  panel.replaceChildren(h("p", { class: "empty" }, "Loading…"));
+  panel.replaceChildren(h("p", { class: "empty" }, "Yükleniyor…"));
   run(() => VIEWS[tab]());
 }
 
@@ -378,11 +378,11 @@ async function boot() {
     h("a", { href: "#" + k, dataset: { tab: k }, onclick: (e) => { e.preventDefault(); show(k); } }, label)));
   $("#app").replaceChildren(
     h("header", { class: "admin-top" }, h("div", { class: "wrap-admin top-inner" },
-      h("strong", { class: "logo" }, "🐰 Bum Bunny · Admin"),
+      h("strong", { class: "logo" }, "🐰 Bum Bunny · Yönetim"),
       h("div", { class: "who" }, h("span", {}, `${state.me.username} (${state.me.role.toLowerCase()})`),
         h("a", { class: "btn btn-sm btn-light", href: "/", target: "_blank", rel: "noopener" }, "Müşteri sitesini aç"),
         h("button", { class: "btn btn-sm btn-light", type: "button", onclick: openPasswordForm }, "Şifre"),
-        h("button", { class: "btn btn-sm btn-light", type: "button", onclick: async () => { try { await api("/auth/logout", { method: "POST" }); } finally { location.href = "/admin/login"; } } }, "Çıkış yap"))),
+        h("button", { class: "btn btn-sm btn-light", type: "button", onclick: async (e) => { const btn=e.currentTarget; btn.disabled=true; try { await api("/auth/logout", {method:"POST"}); try { await api("/auth/me"); throw new Error("Oturum kapanmadı. Lütfen tekrar deneyin."); } catch (err) { if (err.status !== 401) throw err; } location.replace("/admin/login"); } catch(err) { toast(err.message || "Çıkış yapılamadı. Lütfen tekrar deneyin.","error"); btn.disabled=false; } } }, "Çıkış yap"))),
       h("div", { class: "wrap-admin" }, tabBar)),
     h("div", { class: "wrap-admin" }, panel));
   await run(() => Promise.all([loadCategories(), loadTags(), loadProducts()]));
@@ -414,9 +414,36 @@ async function renderSettings() {
   const events=h("input",{type:"checkbox",checked:s.events_enabled});
   const form=h("form",{class:"form"},defs.map(([key,label])=>field(label,inputs[key],key)),h("h2",{},"Çalışma saatleri"),h("p",{},"09:00-23:00 biçimi, kapalı gün için closed, bilinmiyorsa boş bırakın. Gece yarısını aşan saatler desteklenir."),days.map(([key,label])=>field(label,schedules[key],key)),h("label",{class:"check"},events,"Organizasyon taleplerini kabul et (canlıda aydınlatma metni ve iletişim süreci gerekli)"),h("button",{class:"btn btn-amber",type:"submit"},"Kaydet"));
   form.addEventListener("submit",async e=>{e.preventDefault(); const btn=$("button[type=submit]",form); btn.disabled=true;
-    try {await api("/settings",{method:"PUT",body:{...Object.fromEntries(defs.map(([k])=>[k,inputs[k].value])),hours:Object.fromEntries(days.map(([k])=>[k,schedules[k].value.trim()])),events_enabled:events.checked}}); toast("Ayarlar kaydedildi.");} catch(err){toast(err.message,"error");} finally {btn.disabled=false;}
+    try {await api("/settings",{method:"PUT",body:{...Object.fromEntries(defs.map(([k])=>[k,inputs[k].value])),hours:Object.fromEntries(days.map(([k])=>[k,schedules[k].value.trim()])),events_enabled:events.checked}}); toast("Ayarlar kaydedildi."); refreshEventState();} catch(err){toast(err.message,"error");} finally {btn.disabled=false;}
   });
-  panel.replaceChildren(h("h1",{},"İşletme ayarları"),form);
+  const imageSettings = h("section", {class:"card site-image-settings"}, h("h2",{},"Site görselleri"),
+    h("p",{},"Ana sayfa, organizasyon ve site logosunu burada değiştirin. JPG, PNG veya WebP; en fazla 12 MB."),
+    ...[["home","Ana sayfa kapak fotoğrafı","/img/home-exterior.jpg"],["event","Organizasyon fotoğrafı","/img/event-interior.jpg"],["logo","Site logosu","/favicon.svg"]].map(([slot,label,fallback])=>{
+      const preview=h("img",{class:"site-image-preview",src:s.site_images?.[slot]||fallback,alt:label});
+      const file=h("input",{type:"file",accept:"image/jpeg,image/png,image/webp","aria-label":label});
+      const status=h("p",{role:"status",class:"small"});
+      const upload=h("button",{type:"button",class:"btn btn-amber btn-sm"},"Görseli yükle");
+      const reset=h("button",{type:"button",class:"btn btn-sm"},"Varsayılana dön");
+      const update=async(method)=>{
+        if(method==="POST"&&!file.files[0]){status.textContent="Önce bir görsel seçin.";return;}
+        upload.disabled=reset.disabled=true;
+        try {
+          const fd=new FormData(); if(method==="POST")fd.append("image",file.files[0]);
+          const images=await api("/settings/images/"+slot,{method,...(method==="POST"?{form:fd}:{})});
+          preview.src=images[slot]||fallback; file.value=""; status.textContent="Görsel güncellendi.";
+        } catch(err){status.textContent=err.message||"Görsel güncellenemedi.";}
+        finally{upload.disabled=reset.disabled=false;}
+      };
+      preview.addEventListener("error",()=>{if(preview.getAttribute("src")!==fallback)preview.src=fallback;});
+      upload.addEventListener("click",()=>update("POST"));
+      reset.addEventListener("click",()=>{if(window.confirm("Varsayılan görsele dönülsün mü?"))update("DELETE");});
+      return h("div",{class:"site-image-row"},preview,h("div",{},h("h3",{},label),file,h("div",{class:"actions"},upload,reset),status));
+    }));
+  const eventState=h("p",{role:"status",class:"small"},"Organizasyon formu durumu kontrol ediliyor…");
+  const refreshEventState=()=>api("/events/availability").then(p=>{eventState.textContent=p.enabled?"Müşteri formu açık. Yalnızca onaylı aydınlatma metni ve hukuka uygun veri işleme koşullarıyla kullanın.":"Müşteri formu kapalı. İşletme ayarını ve canlı ortam koşullarını kontrol edin.";}).catch(()=>{eventState.textContent="Form durumu doğrulanamadı.";});
+  form.append(eventState);
+  refreshEventState();
+  panel.replaceChildren(h("h1",{},"İşletme ayarları"),form,imageSettings);
 }
 function openBulkPrices() {
   const cat=h("select",{},h("option",{value:""},"Tüm kategoriler"),state.categories.map(c=>h("option",{value:c.id},c.name)));
