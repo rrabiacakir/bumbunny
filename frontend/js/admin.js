@@ -463,7 +463,7 @@ async function renderContentEditor() {
     if(!Object.keys(draft).length)return;
     const payload={...draft};
     save.disabled=true;
-    const controls=$("input,textarea,select,button",form); controls.forEach(el=>el.disabled=true);
+    const controls=$$("input,textarea,select,button",form); controls.forEach(el=>el.disabled=true);
     try {
       const values=await api("/settings/content",{method:"PUT",body:payload});
       for(const key of Object.keys(saved))delete saved[key];
